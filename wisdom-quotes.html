@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Athenaeum — Daily Wisdom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:        #1a1409;
+    --parchment:  #f5ede0;
+    --dust:       #e8dcc8;
+    --gold:       #c49a3c;
+    --gold-pale:  #e8c96a;
+    --bronze:     #8b5e2a;
+    --umber:      #4a2f12;
+    --slate-blue: #3d5a7a;
+    --midnight:   #1e2d40;
+    --feather:    #d4c9b5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--midnight);
+    color: var(--parchment);
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 2.5rem;
+    background: linear-gradient(to bottom, rgba(30,45,64,0.97), rgba(30,45,64,0));
+    pointer-events: none;
+  }
+
+  .wordmark {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    pointer-events: all;
+  }
+
+  .wordmark span {
+    display: inline-block;
+    font-size: 1.5rem;
+    vertical-align: middle;
+    margin-right: 0.4rem;
+    line-height: 1;
+  }
+
+  .date-display {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--feather);
+    text-align: right;
+    pointer-events: all;
+  }
+
+  /* ── HERO STAGE ── */
+  #stage {
+    position: relative;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Background image layer */
+  #bg-image {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: opacity 1s ease;
+    opacity: 0;
+  }
+  #bg-image.loaded { opacity: 1; }
+
+  /* Overlay gradient for readability */
+  #bg-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      160deg,
+      rgba(30, 45, 64, 0.78) 0%,
+      rgba(30, 20, 5, 0.72) 60%,
+      rgba(74, 47, 18, 0.65) 100%
+    );
+  }
+
+  /* Owl watermark */
+  .owl-watermark {
+    position: absolute;
+    right: -2rem;
+    bottom: -3rem;
+    font-size: 22rem;
+    opacity: 0.04;
+    pointer-events: none;
+    user-select: none;
+    line-height: 1;
+    filter: sepia(1);
+  }
+
+  /* ── QUOTE CARD ── */
+  .quote-card {
+    position: relative;
+    z-index: 2;
+    max-width: 780px;
+    width: 90%;
+    padding: 3rem 3.5rem 2.5rem;
+    text-align: center;
+    animation: riseIn 1.2s cubic-bezier(.16,1,.3,1) both;
+  }
+
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Decorative top rule */
+  .card-rule {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    justify-content: center;
+  }
+  .card-rule::before,
+  .card-rule::after {
+    content: '';
+    flex: 1;
+    max-width: 80px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold));
+  }
+  .card-rule::after {
+    background: linear-gradient(to left, transparent, var(--gold));
+  }
+  .card-rule-icon {
+    font-size: 1.1rem;
+    color: var(--gold);
+  }
+
+  /* Category badge */
+  .category-badge {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: 0.58rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold-pale);
+    border: 1px solid rgba(196,154,60,0.5);
+    padding: 0.3rem 1rem;
+    border-radius: 20px;
+    margin-bottom: 2rem;
+    background: rgba(196,154,60,0.08);
+  }
+
+  /* Quote text */
+  .quote-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.55;
+    color: #fff;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+    margin-bottom: 2rem;
+    position: relative;
+  }
+
+  .quote-text::before {
+    content: '\201C';
+    font-size: 6rem;
+    color: var(--gold);
+    opacity: 0.35;
+    position: absolute;
+    top: -2.5rem;
+    left: -1.5rem;
+    font-style: normal;
+    line-height: 1;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  /* Attribution */
+  .quote-author {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    color: var(--gold-pale);
+    margin-bottom: 0.4rem;
+  }
+
+  .quote-context {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 300;
+    color: var(--feather);
+    letter-spacing: 0.08em;
+    opacity: 0.8;
+    margin-bottom: 2.5rem;
+  }
+
+  /* Bottom rule mirror */
+  .card-rule-bottom {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+  .card-rule-bottom::before,
+  .card-rule-bottom::after {
+    content: '';
+    flex: 1;
+    max-width: 80px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(196,154,60,0.4));
+  }
+  .card-rule-bottom::after {
+    background: linear-gradient(to left, transparent, rgba(196,154,60,0.4));
+  }
+
+  /* Next quote button */
+  .btn-next {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    border: 1px solid rgba(196,154,60,0.4);
+    padding: 0.7rem 1.8rem;
+    border-radius: 2px;
+    cursor: pointer;
+    background: rgba(196,154,60,0.06);
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+    text-transform: uppercase;
+  }
+  .btn-next:hover {
+    background: rgba(196,154,60,0.15);
+    border-color: var(--gold);
+    color: var(--gold-pale);
+  }
+
+  /* ── CATEGORY STRIP ── */
+  #category-strip {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem 1.5rem 1.5rem;
+    background: linear-gradient(to top, rgba(30,45,64,0.97), rgba(30,45,64,0));
+    flex-wrap: wrap;
+  }
+
+  .cat-pill {
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.9rem;
+    border-radius: 20px;
+    border: 1px solid rgba(196,154,60,0.25);
+    color: var(--feather);
+    background: rgba(30,45,64,0.6);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .cat-pill:hover,
+  .cat-pill.active {
+    background: rgba(196,154,60,0.18);
+    border-color: var(--gold);
+    color: var(--gold-pale);
+  }
+
+  /* ── LOADING STATE ── */
+  #loading-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--midnight);
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    transition: opacity 0.8s ease;
+  }
+  #loading-screen.fade-out { opacity: 0; pointer-events: none; }
+
+  .loading-owl { font-size: 4rem; animation: breathe 2s ease-in-out infinite; }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); opacity: 0.7; }
+    50%       { transform: scale(1.08); opacity: 1; }
+  }
+  .loading-text {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .loading-bar {
+    width: 180px;
+    height: 1px;
+    background: rgba(196,154,60,0.2);
+    overflow: hidden;
+  }
+  .loading-bar::after {
+    content: '';
+    display: block;
+    height: 100%;
+    width: 40%;
+    background: var(--gold);
+    animation: slide 1.4s ease-in-out infinite;
+  }
+  @keyframes slide {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(350%); }
+  }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed;
+    top: 5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(-1rem);
+    background: rgba(30,45,64,0.95);
+    border: 1px solid rgba(196,154,60,0.4);
+    color: var(--gold-pale);
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    padding: 0.6rem 1.4rem;
+    border-radius: 2px;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Mobile */
+  @media (max-width: 600px) {
+    .quote-card { padding: 2rem 1.5rem 1.5rem; }
+    .quote-text::before { display: none; }
+    .owl-watermark { font-size: 14rem; }
+    header { padding: 1rem 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div class="loading-owl">🦉</div>
+  <div class="loading-text">Gathering Wisdom</div>
+  <div class="loading-bar"></div>
+</div>
+
+<div id="toast"></div>
+
+<header>
+  <div class="wordmark"><span>🦉</span>Athenaeum</div>
+  <div class="date-display" id="date-display"></div>
+</header>
+
+<section id="stage">
+  <div id="bg-image"></div>
+  <div id="bg-overlay"></div>
+  <div class="owl-watermark">🦉</div>
+
+  <article class="quote-card" id="quote-card">
+    <div class="card-rule"><span class="card-rule-icon">✦</span></div>
+    <div class="category-badge" id="q-category">Wisdom</div>
+    <p class="quote-text" id="q-text">Loading today's wisdom…</p>
+    <p class="quote-author" id="q-author">—</p>
+    <p class="quote-context" id="q-context"></p>
+    <div class="card-rule-bottom"></div>
+    <button class="btn-next" id="btn-next">
+      <span>Next Quote</span>
+      <span>→</span>
+    </button>
+  </article>
+</section>
+
+<nav id="category-strip">
+  <div class="cat-pill active" data-cat="all">All</div>
+  <div class="cat-pill" data-cat="Wisdom">Wisdom</div>
+  <div class="cat-pill" data-cat="Inspiration">Inspiration</div>
+  <div class="cat-pill" data-cat="Courage">Courage</div>
+  <div class="cat-pill" data-cat="Resilience">Resilience</div>
+  <div class="cat-pill" data-cat="Knowledge">Knowledge</div>
+  <div class="cat-pill" data-cat="Virtue">Virtue</div>
+  <div class="cat-pill" data-cat="Nature">Nature</div>
+  <div class="cat-pill" data-cat="Uplifting">Uplifting</div>
+</nav>
+
+<script>
+// ── QUOTE DATABASE ──────────────────────────────────────────────────────────
+const QUOTES = [
+  { text: "The only true wisdom is in knowing you know nothing.", author: "Socrates", context: "Greek Philosopher, 470–399 BC", category: "Wisdom", imagePrompt: "ancient Greek temple columns at golden hour, misty light, ethereal atmosphere" },
+  { text: "Wonder is the beginning of wisdom.", author: "Socrates", context: "Greek Philosopher", category: "Wisdom", imagePrompt: "starry night sky over ancient ruins, wonder and mystery, deep blue and gold" },
+  { text: "The unexamined life is not worth living.", author: "Socrates", context: "Greek Philosopher", category: "Wisdom", imagePrompt: "lone philosopher sitting on cliff edge overlooking vast ocean at dusk" },
+  { text: "In the middle of every difficulty lies opportunity.", author: "Albert Einstein", context: "Physicist & Nobel Laureate, 1879–1955", category: "Resilience", imagePrompt: "storm parting to reveal golden light over mountain landscape, dramatic sky" },
+  { text: "Life is not measured by the number of breaths we take, but by the moments that take our breath away.", author: "Maya Angelou", context: "Poet & Civil Rights Activist, 1928–2014", category: "Uplifting", imagePrompt: "vast golden meadow at sunrise with wildflowers, breathtaking natural beauty" },
+  { text: "Do not go where the path may lead; go instead where there is no path and leave a trail.", author: "Ralph Waldo Emerson", context: "Essayist & Philosopher, 1803–1882", category: "Inspiration", imagePrompt: "misty forest with a faint trail disappearing into golden morning light" },
+  { text: "It does not matter how slowly you go as long as you do not stop.", author: "Confucius", context: "Chinese Philosopher, 551–479 BC", category: "Resilience", imagePrompt: "winding mountain path ascending through clouds, slow and steady journey" },
+  { text: "The best time to plant a tree was 20 years ago. The second best time is now.", author: "Chinese Proverb", context: "Ancient Wisdom", category: "Wisdom", imagePrompt: "ancient oak tree glowing in afternoon gold light, roots deep in earth" },
+  { text: "Knowing yourself is the beginning of all wisdom.", author: "Aristotle", context: "Greek Philosopher, 384–322 BC", category: "Knowledge", imagePrompt: "still reflective lake mirroring mountains and sky, philosophy of self" },
+  { text: "We are what we repeatedly do. Excellence, then, is not an act, but a habit.", author: "Aristotle", context: "Greek Philosopher", category: "Virtue", imagePrompt: "craftsman hands shaping clay on a potter's wheel, warm studio light" },
+  { text: "The mind is not a vessel to be filled, but a fire to be kindled.", author: "Plutarch", context: "Greek Historian & Philosopher, 46–119 AD", category: "Knowledge", imagePrompt: "single flame burning bright in darkness, warm amber glow, knowledge and light" },
+  { text: "Courage is not the absence of fear, but the triumph over it.", author: "Nelson Mandela", context: "South African Statesman, 1918–2013", category: "Courage", imagePrompt: "lone figure standing at peak of mountain above storm clouds, dawn breaking" },
+  { text: "She is clothed in strength and dignity, and she laughs without fear of the future.", author: "Proverbs 31:25", context: "Ancient Scripture", category: "Courage", imagePrompt: "woman silhouette against dramatic sunrise over golden plains, strength and grace" },
+  { text: "Look deep into nature, and then you will understand everything better.", author: "Albert Einstein", context: "Physicist & Nobel Laureate", category: "Nature", imagePrompt: "lush ancient forest canopy letting in cathedral beams of golden light" },
+  { text: "In every walk with nature, one receives far more than he seeks.", author: "John Muir", context: "Naturalist & Conservationist, 1838–1914", category: "Nature", imagePrompt: "hiker on mountain ridge at golden hour, vast wilderness below, peaceful" },
+  { text: "To live is the rarest thing in the world. Most people exist, that is all.", author: "Oscar Wilde", context: "Irish Writer & Poet, 1854–1900", category: "Inspiration", imagePrompt: "vibrant scene of Venetian canal at twilight, lamps reflecting on water" },
+  { text: "You must be the change you wish to see in the world.", author: "Mahatma Gandhi", context: "Indian Leader & Philosopher, 1869–1948", category: "Inspiration", imagePrompt: "single candle illuminating a dark room, hope and change, warm amber light" },
+  { text: "Our greatest glory is not in never falling, but in rising every time we fall.", author: "Confucius", context: "Chinese Philosopher", category: "Resilience", imagePrompt: "lotus flower rising from dark water into morning light, resilience and beauty" },
+  { text: "The secret of getting ahead is getting started.", author: "Mark Twain", context: "American Author & Humorist, 1835–1910", category: "Inspiration", imagePrompt: "misty road stretching forward at sunrise, first steps of a journey" },
+  { text: "What lies behind us and what lies before us are tiny matters compared to what lies within us.", author: "Ralph Waldo Emerson", context: "Essayist & Philosopher", category: "Uplifting", imagePrompt: "chest of light opened in a dark cave, inner radiance, spiritual awakening" },
+  { text: "Happiness is not something ready made. It comes from your own actions.", author: "Dalai Lama XIV", context: "Tibetan Spiritual Leader, b. 1935", category: "Uplifting", imagePrompt: "monks in golden robes at sunrise monastery, peace and joy, Himalayan light" },
+  { text: "The only way to do great work is to love what you do.", author: "Steve Jobs", context: "Co-founder of Apple, 1955–2011", category: "Inspiration", imagePrompt: "artisan workshop bathed in warm afternoon light, passion and craft" },
+  { text: "Education is the most powerful weapon which you can use to change the world.", author: "Nelson Mandela", context: "South African Statesman", category: "Knowledge", imagePrompt: "open ancient book with light emanating from its pages, knowledge is power" },
+  { text: "He who has a why to live can bear almost any how.", author: "Friedrich Nietzsche", context: "German Philosopher, 1844–1900", category: "Resilience", imagePrompt: "solitary lighthouse standing firm against crashing waves at dusk, purpose" },
+  { text: "Keep your face always toward the sunshine, and shadows will fall behind you.", author: "Walt Whitman", context: "American Poet, 1819–1892", category: "Uplifting", imagePrompt: "sunflower field facing morning sun, gold and blue sky, joy and optimism" },
+  { text: "The purpose of life is not to be happy. It is to be useful, to be honorable, to be compassionate.", author: "Ralph Waldo Emerson", context: "Essayist & Philosopher", category: "Virtue", imagePrompt: "hands offering a glowing lantern to another in darkness, compassion and light" },
+  { text: "To thine own self be true.", author: "William Shakespeare", context: "Playwright & Poet, 1564–1616", category: "Virtue", imagePrompt: "solitary figure in a forest clearing bathed in ethereal light, authenticity" },
+  { text: "Not all those who wander are lost.", author: "J.R.R. Tolkien", context: "Author & Philologist, 1892–1973", category: "Wisdom", imagePrompt: "winding cobblestone lane through misty medieval town at golden hour" },
+  { text: "The journey of a thousand miles begins with a single step.", author: "Lao Tzu", context: "Taoist Philosopher, 6th Century BC", category: "Courage", imagePrompt: "ancient stone path disappearing into mountain mist, dawn light, first step" },
+  { text: "Darkness cannot drive out darkness; only light can do that.", author: "Martin Luther King Jr.", context: "Civil Rights Leader, 1929–1968", category: "Uplifting", imagePrompt: "dawn breaking over dark horizon, light conquering darkness, hopeful sky" },
+];
+
+// ── STATE ───────────────────────────────────────────────────────────────────
+let filteredQuotes = [...QUOTES];
+let currentIndex = 0;
+let activeCategory = 'all';
+const UNSPLASH_ACCESS_KEY = null; // Set to your Unsplash key to enable real photos
+
+// ── UTILITIES ───────────────────────────────────────────────────────────────
+function getDayOfYear() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  return Math.floor((now - start) / 86400000);
+}
+
+function formatDate() {
+  return new Date().toLocaleDateString('en-US', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  }).toUpperCase();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── BACKGROUND IMAGES ────────────────────────────────────────────────────────
+// We use Unsplash Source (public, no key needed) with curated search terms
+function buildImageURL(prompt) {
+  // Map prompts to curated Unsplash search terms for reliability
+  const keywords = prompt.split(',')[0].trim().replace(/\s+/g, ',');
+  return `https://source.unsplash.com/1600x900/?${encodeURIComponent(keywords)}`;
+}
+
+function loadBackground(prompt) {
+  const bg = document.getElementById('bg-image');
+  bg.classList.remove('loaded');
+  const url = buildImageURL(prompt);
+  const img = new Image();
+  img.onload = () => {
+    bg.style.backgroundImage = `url('${url}')`;
+    setTimeout(() => bg.classList.add('loaded'), 50);
+  };
+  img.onerror = () => {
+    // Fallback gradient based on category
+    bg.style.backgroundImage = '';
+    bg.classList.add('loaded');
+  };
+  img.src = url;
+}
+
+// ── RENDER QUOTE ─────────────────────────────────────────────────────────────
+function renderQuote(quote, animate = true) {
+  const card = document.getElementById('quote-card');
+  if (animate) {
+    card.style.animation = 'none';
+    card.offsetHeight; // reflow
+    card.style.animation = '';
+  }
+  document.getElementById('q-category').textContent = quote.category;
+  document.getElementById('q-text').textContent = quote.text;
+  document.getElementById('q-author').textContent = '— ' + quote.author;
+  document.getElementById('q-context').textContent = quote.context;
+  loadBackground(quote.imagePrompt);
+}
+
+// ── DAILY QUOTE LOGIC ────────────────────────────────────────────────────────
+function getDailyQuote(pool) {
+  const daySeed = getDayOfYear() + new Date().getFullYear() * 366;
+  return pool[daySeed % pool.length];
+}
+
+function getFilteredPool() {
+  if (activeCategory === 'all') return QUOTES;
+  return QUOTES.filter(q => q.category === activeCategory);
+}
+
+// ── NEXT QUOTE ───────────────────────────────────────────────────────────────
+function nextQuote() {
+  const pool = getFilteredPool();
+  if (pool.length === 0) return;
+  currentIndex = (currentIndex + 1) % pool.length;
+  renderQuote(pool[currentIndex]);
+}
+
+// ── CATEGORY FILTER ──────────────────────────────────────────────────────────
+document.querySelectorAll('.cat-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    activeCategory = pill.dataset.cat;
+    const pool = getFilteredPool();
+    if (pool.length === 0) { showToast('No quotes in this category'); return; }
+    currentIndex = 0;
+    const daily = getDailyQuote(pool);
+    const idx = pool.indexOf(daily);
+    currentIndex = idx >= 0 ? idx : 0;
+    renderQuote(pool[currentIndex]);
+    showToast(activeCategory === 'all' ? 'All Categories' : activeCategory);
+  });
+});
+
+document.getElementById('btn-next').addEventListener('click', nextQuote);
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+document.getElementById('date-display').textContent = formatDate();
+
+window.addEventListener('load', () => {
+  const pool = QUOTES;
+  const daily = getDailyQuote(pool);
+  currentIndex = pool.indexOf(daily);
+  renderQuote(daily, false);
+
+  setTimeout(() => {
+    const ls = document.getElementById('loading-screen');
+    ls.classList.add('fade-out');
+    setTimeout(() => ls.remove(), 900);
+  }, 1200);
+});
+</script>
+</body>
+</html>
